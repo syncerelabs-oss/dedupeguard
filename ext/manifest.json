@@ -1,0 +1,49 @@
+{
+  "manifest_version": 2,
+  "name": "DedupeGuard",
+  "short_name": "DedupeGuard",
+  "version": "1.0.2",
+  "description": "Safely find and quarantine duplicate emails offline with header/MIME matching, one-click rollback, lossless EML ZIP backups, and SHA-256 audit ledgers.",
+  "author": "SYNCERELABS LLC",
+  "homepage_url": "https://dedupeguard.pages.dev",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dedupeguard@syncerelabs.com",
+      "strict_min_version": "128.0",
+      "strict_max_version": "*"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "64": "icons/icon-64.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsFolders",
+    "messagesRead",
+    "messagesMove",
+    "menus",
+    "storage"
+  ],
+  "optional_permissions": [
+    "https://api.polar.sh/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_title": "DedupeGuard \u2014 Duplicate Email Cleanup",
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "64": "icons/icon-64.png",
+      "96": "icons/icon-96.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_security_policy": "script-src 'self'; object-src 'self';"
+}

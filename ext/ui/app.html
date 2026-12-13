@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DedupeGuard — Safe Duplicate Email Cleanup</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../icons/icon-48.png" alt="DedupeGuard" width="32" height="32">
+      <div>
+        <h1>DedupeGuard</h1>
+        <p class="subtitle">Offline duplicate email cleanup &amp; quarantine ledger</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button type="button" id="tab-btn-scan" class="tab-btn active" role="tab" aria-selected="true" data-tab="scan">Scan &amp; Quarantine</button>
+      <button type="button" id="tab-btn-history" class="tab-btn" role="tab" aria-selected="false" data-tab="history">History &amp; Rollback</button>
+      <button type="button" id="tab-btn-license" class="tab-btn" role="tab" aria-selected="false" data-tab="license">License &amp; Privacy</button>
+    </nav>
+    <span id="license-badge" class="badge badge-free" aria-live="polite">Free</span>
+  </header>
+
+  <div id="global-banner" class="banner banner-info hidden" role="status" aria-live="polite"></div>
+
+  <main id="view-scan" class="layout" role="tabpanel" aria-labelledby="tab-btn-scan">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="section-title">1. Folders</div>
+        <div class="btn-row">
+          <button type="button" id="btn-refresh-folders" class="btn btn-sm">Refresh</button>
+          <button type="button" id="btn-clear-folders" class="btn btn-sm">Clear</button>
+        </div>
+        <div class="field">
+          <label class="check-item">
+            <input type="checkbox" id="opt-show-excluded">
+            <span>Show Trash, Junk, Drafts &amp; Templates</span>
+          </label>
+        </div>
+        <div id="folder-tree" class="folder-tree" aria-label="Account folders"></div>
+        <p id="folder-summary" class="subtitle">0 folders selected</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">2. Matching rule</div>
+        <div class="field">
+          <label for="match-mode">Mode</label>
+          <select id="match-mode">
+            <option value="message-id">Exact Message-ID header (fastest)</option>
+            <option value="raw-sha256">Raw MIME SHA-256 (ignores routing headers)</option>
+            <option value="content-sha256">Canonical body SHA-256</option>
+            <option value="rss-feed">Feeds &amp; alerts (subject, link/author, content)</option>
+            <option value="custom">Custom field match</option>
+          </select>
+        </div>
+        <div id="custom-criteria" class="hidden">
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="crit-message-id"><span>Message-ID</span></label>
+            <label class="check-item"><input type="checkbox" id="crit-author" checked><span>Sender</span></label>
+            <label class="check-item"><input type="checkbox" id="crit-recipients"><span>Recipients</span></label>
+            <label class="check-item"><input type="checkbox" id="crit-subject" checked><span>Subject</span></label>
+            <label class="check-item"><input type="checkbox" id="crit-strip-prefix" checked><span>Ignore Re:/Fwd:</span></label>
+            <label class="check-item"><input type="checkbox" id="crit-attachments"><span>Attachments</span></label>
+          </div>
+          <div class="field">
+            <label for="crit-date-mode">Date tolerance</label>
+            <select id="crit-date-mode">
+              <option value="second" selected>Exact second</option>
+              <option value="minute">Same minute</option>
+              <option value="day">Same day</option>
+              <option value="ignore">Ignore date</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="crit-size-mode">Message size</label>
+            <select id="crit-size-mode">
+              <option value="ignore" selected>Ignore size</option>
+              <option value="approx2">Approximate (within ~2%)</option>
+              <option value="exact">Exact bytes</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">3. Keeper &amp; safety</div>
+        <div class="field">
+          <label for="keep-rule">Keep copy automatically</label>
+          <select id="keep-rule">
+            <option value="oldest">Oldest date</option>
+            <option value="newest">Newest date</option>
+            <option value="largest">Largest byte size</option>
+            <option value="prefer-read">Prefer already read</option>
+            <option value="prefer-flagged">Prefer starred / flagged</option>
+            <option value="most-attachments">Most attachments</option>
+            <option value="most-tags">Most tags</option>
+            <option value="folder-priority">Folder priority order</option>
+          </select>
+        </div>
+        <div id="folder-priority-box" class="field hidden">
+          <div class="subtitle">Highest priority kept first:</div>
+          <div id="folder-priority-list"></div>
+        </div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="opt-protect-flagged" checked><span>Protect starred copies</span></label>
+          <label class="check-item"><input type="checkbox" id="opt-protect-tagged"><span>Protect tagged copies</span></label>
+        </div>
+        <div class="field">
+          <label for="quarantine-target">Quarantine destination</label>
+          <select id="quarantine-target">
+            <option value="local">Local Folders / DedupeGuard-Quarantine</option>
+            <option value="same-account">Source account / DedupeGuard-Quarantine</option>
+          </select>
+        </div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="opt-export-csv" checked><span>Download CSV audit ledger</span></label>
+          <label class="check-item"><input type="checkbox" id="opt-export-zip"><span>Download lossless EML ZIP backup (Pro)</span></label>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-scan" class="btn btn-primary">Scan selected folders</button>
+          <button type="button" id="btn-cancel" class="btn hidden">Cancel</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="main">
+      <div id="scan-progress" class="panel hidden">
+        <div id="progress-label" class="subtitle">Preparing scan…</div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div id="kpi-scanned" class="kpi-val">0</div><div class="kpi-lbl">Messages scanned</div></div>
+        <div class="kpi"><div id="kpi-groups" class="kpi-val">0</div><div class="kpi-lbl">Duplicate groups</div></div>
+        <div class="kpi"><div id="kpi-dupes" class="kpi-val">0</div><div class="kpi-lbl">Selected to quarantine</div></div>
+        <div class="kpi"><div id="kpi-bytes" class="kpi-val">0 B</div><div class="kpi-lbl">Recoverable size</div></div>
+      </div>
+
+      <div id="scan-banner" class="banner banner-info hidden" role="status" aria-live="polite"></div>
+
+      <div id="results-toolbar" class="panel hidden">
+        <div class="field">
+          <label for="filter-groups">Filter groups</label>
+          <input type="search" id="filter-groups" placeholder="Search subject, sender, folder, or Message-ID…">
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-reapply-keep" class="btn btn-sm">Re-apply keep rule</button>
+          <button type="button" id="btn-export-preview-csv" class="btn btn-sm">Export preview CSV</button>
+          <button type="button" id="btn-expand-more" class="btn btn-sm hidden">Show more groups</button>
+        </div>
+      </div>
+
+      <div id="results-list"></div>
+
+      <div id="action-bar" class="sticky-bar hidden">
+        <div id="action-summary">0 messages selected for quarantine</div>
+        <div class="btn-row">
+          <button type="button" id="btn-quarantine" class="btn btn-primary">Move to Quarantine</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-history" class="container-narrow hidden" role="tabpanel" aria-labelledby="tab-btn-history">
+    <section class="panel">
+      <div class="section-title">Quarantine history &amp; rollback</div>
+      <p class="subtitle">DedupeGuard never deletes messages permanently. Quarantined emails stay inside a timestamped DedupeGuard-Quarantine folder and can be moved back to their source folder even if IMAP reassigns internal IDs.</p>
+      <div class="btn-row">
+        <button type="button" id="btn-refresh-history" class="btn btn-sm">Refresh history</button>
+        <button type="button" id="btn-clear-history" class="btn btn-sm">Clear saved log records</button>
+      </div>
+    </section>
+    <div id="history-banner" class="banner banner-info hidden" role="status" aria-live="polite"></div>
+    <div id="history-list"></div>
+  </main>
+
+  <main id="view-license" class="container-narrow hidden" role="tabpanel" aria-labelledby="tab-btn-license">
+    <section class="panel">
+      <div class="section-title">Plan &amp; license status</div>
+      <div id="license-status-summary"></div>
+      <div id="license-banner" class="banner banner-info hidden" role="status" aria-live="polite"></div>
+      <div class="field">
+        <label for="license-key-input">Pro license key (from Polar receipt email)</label>
+        <input type="text" id="license-key-input" class="mono" autocomplete="off" spellcheck="false" placeholder="DGUARD-XXXX-XXXX-XXXX-XXXX">
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-activate-license" class="btn btn-primary">Activate key</button>
+        <button type="button" id="btn-reverify-license" class="btn hidden">Re-verify</button>
+        <button type="button" id="btn-deactivate-license" class="btn hidden">Deactivate</button>
+        <a id="link-buy-pro" class="btn btn-ok" target="_blank" rel="noopener noreferrer">Get Pro Lifetime ($29)</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">Free vs Pro</div>
+      <table class="msg-table">
+        <thead>
+          <tr><th>Capability</th><th>Free</th><th>Pro (one-time)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>All 5 offline match modes &amp; safe preview</td><td>Included</td><td>Included</td></tr>
+          <tr><td>Single-folder &amp; cross-folder preview scan</td><td>Included</td><td>Included</td></tr>
+          <tr><td>Quarantine moves with one-click rollback</td><td>Up to 100 / run (single folder)</td><td>Unlimited &amp; cross-folder</td></tr>
+          <tr><td>CSV audit ledger export</td><td>Up to 250 rows</td><td>Unlimited rows</td></tr>
+          <tr><td>Lossless raw .eml ZIP backup + SHA-256 manifest</td><td>—</td><td>Included</td></tr>
+          <tr><td>Telemetry, ads, or email uploads</td><td>None</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">Privacy &amp; network access</div>
+      <p class="subtitle">All scanning, MIME hashing, CSV generation, ZIP packaging, quarantine moves, and rollbacks run 100% locally inside Thunderbird. DedupeGuard has zero background network calls, zero analytics, and zero telemetry.</p>
+      <p class="subtitle">When you explicitly click Activate key, Re-verify, or Deactivate, Thunderbird asks for optional host permission to contact Polar (api.polar.sh) strictly to verify your license key and a random anonymous device label. No email content, headers, addresses, or folder names ever leave your computer.</p>
+      <p class="subtitle">Published by <strong id="publisher-name">SYNCERELABS LLC</strong> · <a id="link-homepage" class="btn-link" target="_blank" rel="noopener noreferrer">Website</a> · <a id="link-privacy" class="btn-link" target="_blank" rel="noopener noreferrer">Privacy Policy</a> · <a id="link-support" class="btn-link">Support</a></p>
+    </section>
+  </main>
+
+  <div id="headers-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="group-head">
+        <strong id="modal-title">Message headers</strong>
+        <button type="button" id="btn-close-modal" class="btn btn-sm">Close</button>
+      </div>
+      <pre id="modal-pre" class="hdr-dump mono"></pre>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <div class="group-head">
+        <strong id="confirm-title">Confirm action</strong>
+      </div>
+      <p id="confirm-body" class="subtitle"></p>
+      <div class="btn-row">
+        <button type="button" id="btn-confirm-cancel" class="btn">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/config.js" defer></script>
+  <script src="../lib/dedupe-engine.js" defer></script>
+  <script src="../lib/zip-sha.js" defer></script>
+  <script src="../lib/polar-license.js" defer></script>
+  <script src="../lib/tb-adapter.js" defer></script>
+  <script src="ui-helpers.js" defer></script>
+  <script src="app-render.js" defer></script>
+  <script src="app-ops.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
