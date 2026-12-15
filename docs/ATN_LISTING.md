@@ -4,7 +4,7 @@
 
 - **Name:** DedupeGuard — Safe Duplicate Email Quarantine & Rollback
 - **Add-on ID:** `dedupeguard@syncerelabs.com`
-- **Version:** `1.0.2`
+- **Version:** `1.0.3`
 - **Compatibility:** Mozilla Thunderbird 128.0 ESR and newer (`strict_min_version: 128.0`, tested through Thunderbird 140+ / 153+ ESR)
 - **Categories:** Folders and Filters, Message and News Reading
 - **License:** MIT License (source code published unminified)
@@ -66,7 +66,8 @@ Published by **SYNCERELABS LLC**. Source code and issue tracker: https://github.
 
 ---
 
-## Release Notes (v1.0.2)
+## Release Notes (v1.0.3)
+- Updated manifest compatibility metadata for Thunderbird 128.0 ESR and newer (omitted maximum version cap per Thunderbird MailExtension guidelines).
 
 Initial public release for Thunderbird 128 ESR and newer:
 - 5 local duplicate matching modes (Message-ID, Header composite, Subject/Sender/Date/Size, Canonical Body Hash, Strict Body + Headers)

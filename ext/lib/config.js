@@ -9,7 +9,7 @@
 (function initDedupeConfig(globalScope) {
   const config = Object.freeze({
     APP_NAME: "DedupeGuard",
-    APP_VERSION: "1.0.2",
+    APP_VERSION: "1.0.3",
     ADDON_ID: "dedupeguard@syncerelabs.com",
     VENDOR_NAME: "SYNCERELABS LLC",
     SUPPORT_EMAIL: "iris@mail.syncerelabs.com",

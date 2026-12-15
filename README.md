@@ -41,7 +41,7 @@ All extension source files live unminified in `ext/` with zero bundlers or third
 # Run automated test suite (5 suites: ZIP/SHA-256/CSV, dedupe engine, rollback, Polar license client, UI/DOM smoke)
 node tests/run_tests.js
 
-# Deterministically build dist/dedupeguard-1.0.2.xpi and run ATN static checks
+# Deterministically build dist/dedupeguard-1.0.3.xpi and run ATN static checks
 python3 scripts/build_xpi.py
 ```
 
